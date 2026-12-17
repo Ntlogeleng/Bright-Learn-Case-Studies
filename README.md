@@ -2,7 +2,7 @@
 
 ## Portfolio Overview
 
-This repository showcases two end-to-end data analytics case studies completed using **Databricks SQL**, **Power BI**, **Excel**, **Google Looker Studio**, and **PowerPoint**. Together, they demonstrate the full analytics lifecycle—from raw data ingestion, cleaning, and timezone/currency standardization to DAX modeling, interactive dashboarding, and executive-level recommendations.
+This repository showcases two end-to-end data analytics case studies completed using **Databricks SQL**, **Power BI**, **Excel**, **Google Looker Studio**, and **PowerPoint**. Together, they demonstrate the full analytics lifecycle—from raw data ingestion, cleaning, table joining, and timezone/currency standardization to DAX modeling, interactive dashboarding, and executive-level recommendations.
 
 ---
 
@@ -34,7 +34,7 @@ Analyze transactional coffee shop sales data to uncover revenue patterns by time
 ## Case Study 2: BrightTV Viewership & CVM Analysis
 
 ### Objective
-Clean raw viewership logs and subscriber profile data to support Customer Value Management (CVM), optimize content scheduling, and address Quality of Experience (QoE) issues across South African viewing audiences.
+Clean, join, and analyze raw viewership logs and subscriber profile data to support Customer Value Management (CVM), optimize content scheduling, and address Quality of Experience (QoE) issues across South African viewing audiences.
 
 ### Data Architecture & Engineering
 * **Raw Sources:** `Viewership.xlsx` (10,000 viewership logs) and `User_Profiles.xlsx` (5,375 user profiles)
@@ -43,6 +43,7 @@ Clean raw viewership logs and subscriber profile data to support Customer Value 
 * **Key Fields:** `UserID`, `Channel_Clean`, `Genre`, `Duration_Sec`, `Duration_Min`, `Duration_Hrs`, `Hour_SAST`, `Day_of_Week`, `Province_Clean`, `Province_Map`, `Age_Group`, `Gender_Clean`
 
 ### Key Data Transformations
+* **Joining Tables & Data Modelling:** Joined raw viewership logs (`Viewership.xlsx`) with subscriber demographic profiles (`User_Profiles.xlsx`) on `UserID` to create a unified master analytical dataset linking viewing behavior with province, age group, and gender—while preserving unmatched/dormant profiles for CVM analysis.
 * **Timezone Standardisation (UTC to SAST):** Converted raw UTC timestamps to South African Standard Time (`UTC+2`) to correct distorted prime-time viewing metrics and accurately map peak viewing windows.
 * **Deduplication & Anomaly Handling:** Removed duplicate log entries, standardized missing/blank values (e.g., `"Unknown"` provinces, `"No Session"` records), and separated zero-second tune-in failures (`Duration_Sec = 0`) from active watch sessions (`Duration_Sec > 0`).
 * **Feature Engineering:** Calculated session duration metrics (`Duration_Sec`, `Duration_Min`, `Duration_Hrs`), isolated `"Break in transmission"` events, and created `Province_Map` (`[Province_Clean] & ", South Africa"`) for accurate South African filled-map visuals in Power BI.
@@ -64,6 +65,7 @@ Clean raw viewership logs and subscriber profile data to support Customer Value 
 
 | Area | What I Learned & Applied |
 | :--- | :--- |
+| **Joining Tables & Relational Modelling** | Combining multiple source tables (e.g., viewership logs and user profiles on `UserID`) using SQL joins, handling unmatched records (`"No Session"` / dormant users), and validating row counts after joins to prevent unintended duplicates. |
 | **Data Cleaning & SQL Engineering** | Casting comma-delimited strings to decimals (`CAST`/`REPLACE`), deduplicating logs, handling anomalies, standardizing `UTC` to `SAST (UTC+2)`, and building a Databricks `Bronze -> Silver -> Gold` Medallion pipeline. |
 | **Feature Engineering** | Creating operational time buckets, 30-minute intervals, duration breakdowns (`Sec`/`Min`/`Hrs`), and geographic helper columns (`Province_Map`) for accurate provincial mapping. |
 | **Power BI & DAX Modeling** | Writing standalone, slicer-safe DAX measures using `CALCULATE`, `DIVIDE`, `KEEPFILTERS`, `DISTINCTCOUNT`, and `COALESCE`; configuring synced dropdown slicers across multiple report pages; shading peak viewing windows using continuous X-axis Analytics lines; and building Filled Maps and KPI Cards. |
